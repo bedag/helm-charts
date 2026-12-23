@@ -109,10 +109,22 @@
     {{- else if $containerValues.readinessProbe.tcpSocket }}
     tcpSocket:
       port: {{ $containerValues.readinessProbe.tcpSocket.port }}
+      {{- if $containerValues.readinessProbe.tcpSocket.host }}
+      host: {{ $containerValues.readinessProbe.tcpSocket.host }}
+      {{- end }}
     {{- else }}
     httpGet:
       path: {{ $containerValues.readinessProbe.path | default "/index.html" | quote }}
       port: {{ $containerValues.readinessProbe.port | default 80 }}
+      {{- if $containerValues.readinessProbe.host }}
+      host: {{ $containerValues.readinessProbe.host }}
+      {{- end }}
+      {{- if $containerValues.readinessProbe.httpHeaders }}
+      httpHeaders: {{ $containerValues.readinessProbe.httpHeaders }}
+      {{- end }}
+      {{- if $containerValues.readinessProbe.scheme }}
+      scheme: {{ $containerValues.readinessProbe.scheme | default "HTTP" }}
+      {{- end }}
     {{- end }}
   {{- end }}
   {{- end }}
@@ -130,10 +142,22 @@
     {{- else if $containerValues.livenessProbe.tcpSocket }}
     tcpSocket:
       port: {{ $containerValues.livenessProbe.tcpSocket.port }}
+      {{- if $containerValues.readinessProbe.tcpSocket.host }}
+      host: {{ $containerValues.readinessProbe.tcpSocket.host }}
+      {{- end }}
     {{- else }}
     httpGet:
       path: {{ $containerValues.livenessProbe.path | default "/index.html" | quote }}
       port: {{ $containerValues.livenessProbe.port | default 80 }}
+      {{- if $containerValues.readinessProbe.host }}
+      host: {{ $containerValues.readinessProbe.host }}
+      {{- end }}
+      {{- if $containerValues.readinessProbe.httpHeaders }}
+      httpHeaders: {{ $containerValues.readinessProbe.httpHeaders }}
+      {{- end }}
+      {{- if $containerValues.readinessProbe.scheme }}
+      scheme: {{ $containerValues.readinessProbe.scheme | default "HTTP" }}
+      {{- end }}
     {{- end }}
   {{- end }}
   {{- end }}
@@ -151,10 +175,22 @@
     {{- else if $containerValues.startupProbe.tcpSocket }}
     tcpSocket:
       port: {{ $containerValues.startupProbe.tcpSocket.port }}
+      {{- if $containerValues.readinessProbe.tcpSocket.host }}
+      host: {{ $containerValues.readinessProbe.tcpSocket.host }}
+      {{- end }}
     {{- else }}
     httpGet:
       path: {{ $containerValues.startupProbe.path | default "/index.html" | quote }}
       port: {{ $containerValues.startupProbe.port | default 80 }}
+      {{- if $containerValues.readinessProbe.host }}
+      host: {{ $containerValues.readinessProbe.host }}
+      {{- end }}
+      {{- if $containerValues.readinessProbe.httpHeaders }}
+      httpHeaders: {{ $containerValues.readinessProbe.httpHeaders }}
+      {{- end }}
+      {{- if $containerValues.readinessProbe.scheme }}
+      scheme: {{ $containerValues.readinessProbe.scheme | default "HTTP" }}
+      {{- end }}
     {{- end }}
   {{- end }}
   {{- end }}

@@ -1,4 +1,4 @@
-## Default values for common.
+## Default values for the common chart.
 ## This is a YAML-formatted file.
 ## Declare variables to be passed into your templates.
 
@@ -10,13 +10,13 @@
 # nameSuffix: ""
 # nameOverride: ""
 
-## appVersion is optional to override the default .Chart.appVersion
+## appVersion is optional; it overrides the default .Chart.appVersion.
 # appVersion: "1.0.0"
 
-# defaultTag is used when no imageTag is specified in .Values.components.*.controller.image.tag
+## defaultTag is used when no imageTag is specified in .Values.components.*.controller.image.tag.
 defaultTag: latest
 
-# includes is used to include the desired template functions (see templates/includes.yaml)
+## includes determines which template functions to enable (see templates/includes.yaml).
 includes:
   ingress: false
   service: false
@@ -28,235 +28,235 @@ includes:
   envConfigMap: false
   configFiles: false
   binaryFiles: false
-  # files is needed for mounted volumes (secrets or configmaps)
+  ## files is required for mounted volumes (secrets or config maps).
   files: false
   pvcs: false
   servicemonitor: false
   networkpolicy: false
 
-# timezone to set as environment variable 'TZ' in each pod. Comment out for using default ("Europe/Zurich")
+## timezone sets the environment variable 'TZ' in each pod. Comment out to use the default ("Europe/Zurich").
 # timezone: "Europe/Zurich"
 
-# secrets contains the pullSecret for the container registry to pull images. Set 'enabled' to 'true' to use a pullSecret.
-# The secret name consists of the 'library.name' variable and the suffix '-registry-pull-secret' if 'name' is not specified.
+## secrets contains the imagePullSecrets used to pull images from a container registry. Set 'enabled' to 'true' to enable this.
+## The secret name is derived from the 'library.name' variable and the suffix '-registry-pull-secret' if 'name' is not specified.
 secrets:
   data:
     registry:
       pullSecret:
-        # enabled activates the imagePullSecrets in the pod spec
+        ## enabled activates imagePullSecrets in the pod spec.
         enabled: false
-        # name is optional to override the default name, if omitted uses '{{ template "library.name" $root }}-registry-pull-secret'
+        ## name is optional and overrides the default name. If omitted, it defaults to '{{ template "library.name" $root }}-registry-pull-secret'.
         # name: example-foo
 
-# start common.networkpolicy
-# -- networkpolicy restricts all access between the pods. To configure allowed connections, go to components.*.networkpolicy.podSelector
+## start common.networkpolicy
+# -- networkpolicy restricts all access between pods. To configure allowed connections, refer to components.*.networkpolicy.podSelector.
 networkpolicy:
-  # -- deploy has to be set to true for rendering to be applied
+  # -- deploy must be set to true for rendering to be applied.
   deploy: false
-# end common.networkpolicy
+## end common.networkpolicy
 
-# start common.ingress
-# -- ingress is used for access from outside of kubernetes
-# -- ingresses are a dictionary of single ingresses to be configured
+## start common.ingress
+# -- ingress is used for external access to the Kubernetes cluster.
+# -- ingresses defines a dictionary of individual Ingress resources to configure.
 ingresses:
   ingress-1:
-    # -- deploy has to be set to true for rendering to be applied
+    # -- deploy must be set to true for rendering to be applied.
     deploy: false
-    # -- ingressClassName, defines the class of the ingress controller.
+    # -- ingressClassName defines the class of the Ingress controller.
     ingressClassName: ""
-    # START ONLY FOR SINGLE-SERVICE INGRESSES AND NOT RULESETS
-    # -- defaultBackend may be used if only a single Service Backend with no Rulesets is needed.
+    ## START: ONLY FOR SINGLE-SERVICE INGRESSES (NOT RULESETS)
+    # -- defaultBackend may be used if only a single Service backend is needed without rulesets.
     # defaultBackend:
-      # -- serviceNameSuffix describes the suffix of the serviceName
+      # -- serviceNameSuffix defines the suffix for the serviceName.
       # serviceNameSuffix: component-1
-      # -- servicePort describes the port where the service is listening at (can be either a string or a number)
+      # -- servicePort defines the port where the service is listening (can be a string or a number).
       # servicePort: http
-    # END ONLY FOR SINGLE-SERVICE INGRESSES AND NOT RULESETS
-    # START ONLY FOR MULTI-SERVICE INGRESSES AND/OR SPECIFIC RULES
-    # -- rules is a list of host rules used to configure the Ingress
+    ## END: ONLY FOR SINGLE-SERVICE INGRESSES (NOT RULESETS)
+    ## START: ONLY FOR MULTI-SERVICE INGRESSES AND/OR SPECIFIC RULES
+    # -- rules is a list of host rules used to configure the Ingress.
     rules:
-      # -- host is the URL which ingress is listening
+      # -- host is the URL/domain on which the Ingress listens.
       - host: myapp.cluster.local
-        # -- http is a list of http selectors pointing to backends
+        # -- http is a list of HTTP selectors pointing to backend services.
         http:
-          # -- paths is a list of paths that map requests to backends
+          # -- paths is a list of URL paths mapped to backend services.
           paths:
-            # -- backend defines the referenced service endpoint to which the traffic will be forwarded to
+            # -- backend defines the target service endpoint to which traffic will be forwarded.
             - backend:
-                # -- serviceNameSuffix describes the suffix of the serviceName
+                # -- serviceNameSuffix defines the suffix for the serviceName.
                 serviceNameSuffix: component-1
-                # -- servicePort describes the port where the service is listening at (can be either a string or a number)
+                # -- servicePort defines the port where the service is listening (can be a string or a number).
                 servicePort: http
-              # -- path which ingress is listening
+              # -- path on which the Ingress listens.
               path: "/"
-              # -- pathType Each path in an Ingress is required to have a corresponding path type. Comment out for using default ("ImplementationSpecific")
+              # -- pathType defines the path matching rule. Each Ingress path requires a path type. Comment out to use the default ("ImplementationSpecific").
               pathType: "ImplementationSpecific"
-        # -- name of existing secrets with tls.crt & tls.key content
+        # -- secretName is the name of an existing secret containing tls.crt and tls.key data.
         secretName: ""
-    # END ONLY FOR MULTI-SERVICE INGRESSES AND/OR SPECIFIC RULES
+    ## END: ONLY FOR MULTI-SERVICE INGRESSES AND/OR SPECIFIC RULES
 
-    # -- annotations is a dictionary for defining ingress controller specific annotations
+    # -- annotations is a dictionary of Ingress-controller-specific annotations.
     annotations:
-      # -- nginx.ingress.kubernetes.io/proxy-buffer-size known to be necessary for keycloak because defaults are too small
+      # -- nginx.ingress.kubernetes.io/proxy-buffer-size is often required for Keycloak because default buffers are too small.
       # nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"
-      # -- nginx.ingress.kubernetes.io/ssl-redirect needs to be set to 'true' when using SSL/TLS offloading with a LB outside of Kubernetes
+      # -- nginx.ingress.kubernetes.io/ssl-redirect must be set to 'true' when using SSL/TLS offloading with a load balancer outside of Kubernetes.
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    # tls configuration
+    ## tls configuration
     tls:
-      # -- define your type of tls certificate, it can be one of:
-      # none: tls will be disabled
-      # existing: use an existing secret already present in the namespace. Requires `secretName` to be specified in `.rules.host`
-      # provided: use an officially generated certificate/key
-      # k8s: use the default k8s-ingress tls. no further configuration needed
-      # self: generate a self signed certificate, which is stored as secret. Needs commonName and validityDuration at least
+      # -- Define the TLS certificate type. Supported options:
+      ## none: TLS is disabled.
+      ## existing: Use an existing secret in the namespace. Requires 'secretName' to be specified.
+      ## provided: Use a custom, pre-generated certificate and key.
+      ## k8s: Use the default cluster Ingress TLS. No further configuration is needed.
+      ## self: Generate a self-signed certificate, stored as a secret. Requires at least 'commonName' and 'validityDuration'.
       type: "none"
-      # -- depending on the type you have further configuration options:
+      # -- Additional configuration options depending on the chosen TLS type:
       self:
-        # -- commonName of the certificate (mandatory)
+        # -- commonName of the certificate (required).
         commonName: "*.cluster.local"
-        # -- ipAddresses is an optional list of IP addresses to add in the Subject Alternative Names (SAN) section
+        # -- ipAddresses is an optional list of IP addresses to add to the Subject Alternative Names (SAN) section.
         ipAddresses: []
         #  - "10.0.0.1"
-        # -- alternativeDnsNames is an optional list of DNS names to add in the Subject Alternative Names (SAN) sectiom
+        # -- alternativeDnsNames is an optional list of DNS names to add to the Subject Alternative Names (SAN) section.
         alternativeDnsNames: []
         #  - "foo.com"
-        # -- validityDuration defines how long the certificate is valid (in days)
+        # -- validityDuration defines how long the certificate remains valid (in days).
         validityDuration: 365
       provided:
-        # -- If SSL is terminated on ingress and you have a generated (preferrably CERT-001) certificate/key
-        # Has to be base64 encoded and should be encrypted in the ejson vault
-        # Add Variable to your CI/CD Settings "SKIP_DECRYPT" with value "" that it doesnt decrypt the cert and fails.
+        # -- If SSL is terminated at the Ingress using a custom certificate and key (preferably CERT-001):
+        ## Must be base64-encoded and should be encrypted in the ejson vault.
+        ## Add the variable "SKIP_DECRYPT" with an empty value ("") to your CI/CD settings to prevent decryption failures.
         cert: ""
-        # -- The key must not have a passphrase
+        # -- The private key must not have a passphrase.
         key: ""
-# end common.ingresses
+## end common.ingresses
 
-# start common.servicemonitor
-# servicemonitor is from CoreOS and lets you scrape metrics with the prometheus-operators
-# Hint: The output of the metrics endpoint must be correctly formatted, see https://github.com/prometheus/docs/blob/main/content/docs/instrumenting/exposition_formats.md
-# - e.g. /metrics in Spring Boot based applications
+## start common.servicemonitor
+## servicemonitor is from CoreOS and allows scraping metrics via the Prometheus Operator.
+## Hint: The metrics endpoint output must be formatted correctly. Refer to: https://github.com/prometheus/docs/blob/main/content/docs/instrumenting/exposition_formats.md
+## - e.g. /metrics in Spring Boot-based applications.
 servicemonitor:
-  # -- deploy has to be set to true for rendering to be applied
+  # -- deploy must be set to true for rendering to be applied.
   deploy: false
-  # -- basicAuth is a dictionary for defining values for setting up basic Authentication
+  # -- basicAuth defines credentials for Basic Authentication.
   basicAuth:
-    # -- enabled when set to 'true', adds basic authentication to all endpoints
+    # -- enabled activates basic authentication on all endpoints when set to 'true'.
     enabled: false
-    # -- existingSecret if not empty (""), points to an existing secret (matching name of the resource)
+    # -- existingSecret points to an existing secret (leave empty "" if unused).
     existingSecret: ""
-    # -- newSecret is a dictionary for defining key/value pairs to be stored in a new secret (See `values.yaml`)
+    # -- newSecret defines key-value pairs to be stored in a newly created secret.
     newSecret: {}
     #  username: username
     #  password: changeit
     #  custom-username: username-custom
     #  custom-password: changeit-custom
-    # -- userKey is the default key to grab the username in the secret
+    # -- userKey is the default key used to retrieve the username from the secret.
     userKey: username
-    # -- passwordKey is the default key to grab the password in the secret
+    # -- passwordKey is the default key used to retrieve the password from the secret.
     passwordKey: password
-  # endpoints is a dictionary of one or more endpoints to configure
+  ## endpoints specifies a dictionary of one or more scraping endpoints.
   endpoints: {}
-    # komponente is a sample endpoint
+    ## komponente is a sample endpoint.
     # komponente:
-      # componentSelector is used for selecting specific pods
+      ## componentSelector is used to select specific pods.
       # componentSelector:
-        # key is the name of the label
+        ## key is the name of the label.
         # key: app.kubernetes.io/component
-        # value is the value of the label
+        ## value is the value of the label.
         # value: komponente
-      # headlessTargetPort is the port for the headless service. Comment out for using default ("8080")
+      ## headlessTargetPort is the port for the headless service. Comment out to use the default ("8080").
       # headlessTargetPort: 8080
-      # path is the path to scrape metrics from. Comment out for using default ("/metrics")
+      ## path is the endpoint path to scrape metrics from. Comment out to use the default ("_metrics").
       # path: /metrics
-      # interval sets the scrape interval. Comment out for using default ("30s")
+      ## interval sets the scraping interval. Comment out to use the default ("30s").
       # interval: 30s
-      # scrapeTimeout sets the scrape timeout. Comment out for using default (global timeout of your prometheus)
+      ## scrapeTimeout sets the scraping timeout. Comment out to use the default (or fallback to the global Prometheus timeout).
       # scrapeTimeout: 30s
-      # port is used for matching the headless service. Comment out for using default ("http")
+      ## port is used to match the headless service. Comment out to use the default ("http").
       # port: http
-    # custom-komponente is a sample endpoint
+    ## custom-komponente is a sample endpoint.
     # custom-komponente:
-      # overrideUserKey is used for overriding the default userKey (.Values.servicemonitor.basicAuth.userKey)
+      ## overrideUserKey overrides the default userKey.
       # overrideUserKey: custom-username
-      # overridePasswordKey is used for overriding the default passwordKey (.Values.servicemonitor.basicAuth.passwordKey)
+      ## overridePasswordKey overrides the default passwordKey.
       # overridePasswordKey: custom-password
-      # componentSelector is used for selecting specific pods
+      ## componentSelector is used to select specific pods.
       # componentSelector:
-        # key is the name of the label
+        ## key is the name of the label.
         # key: app.kubernetes.io/component
-        # value is the value of the label
+        ## value is the value of the label.
         # value: custom-komponente
-      # headlessTargetPort is the port for the headless service. Comment out for using default ("8080")
+      ## headlessTargetPort is the port for the headless service. Comment out to use the default ("8080").
       # headlessTargetPort: 8080
-      # path is the path to scrape metrics from. Comment out for using default ("/metrics")
+      ## path is the endpoint path to scrape metrics from. Comment out to use the default ("/metrics").
       # path: /metrics
-      # interval sets the scrape interval. Comment out for using default ("30s")
+      ## interval sets the scraping interval. Comment out to use the default ("30s").
       # interval: 30s
-      # port is used for matching the headless service. Comment out for using default ("http")
+      ## port is used to match the headless service. Comment out to use the default ("http").
       # port: http
-# end common.servicemonitor
+## end common.servicemonitor
 
-# start common.pvcs
-# -- pvcs is used to create pvcs outside of deployments/statefulsets and is not bound to components (See `values.yaml`)
+## start common.pvcs
+# -- pvcs creates PersistentVolumeClaims independently of Deployments or StatefulSets (not bound to specific components).
 pvcs:
-    # -- specify the name of the pvc
+# -- Specify the name of the PersistentVolumeClaim.
 # - name: name-of-pvc
-    # -- add pvc specific annotations
+# -- Add PVC-specific annotations.
 #   annotations: {}
-    # size is optional with a default value of "1Gi"
+## size is optional and defaults to "1Gi".
 #   size: 10Gi
-    # -- accessModes is an optional list with a default list with the following slice: "ReadWriteOnce"
+# -- accessModes is an optional list, defaulting to ["ReadWriteOnce"].
 #   accessModes:
 #   - ReadWriteMany
-    # -- storageClassName is optional with a default value of ""
+# -- storageClassName is optional and defaults to "".
 #   storageClassName: "nfs-data"
-# end common.pvcs
+## end common.pvcs
 
-# components are a dictionary of single components to be configured
+## components defines a dictionary of individual components to be configured.
 components:
-  # specify the name of the component
+  ## Specify the name of the component.
   component-1:
-    # start common.service
+    ## start common.service
     services:
-      # specify the name of the service
+      ## Specify the name of the service.
       service-1:
-        # deploy has to be set to true for rendering to be applied
+        ## deploy must be set to true for rendering to be applied.
         deploy: false
-        # type is optional with a default value of "ClusterIP"
+        ## type is optional and defaults to "ClusterIP".
         # type:
-        #  loadBalancerIP is required if type is "LoadBalancer"
+        ## loadBalancerIP is required if type is set to "LoadBalancer".
         # loadBalancerIP: 10.0.0.0
-        #  loadBalancerClass is optional with no default value
-        # loadBalancerClass: test
-        #  loadBalancerSourceRanges is an optional List with no default value
+        ## loadBalancerClass is optional and has no default value.
+        # loadBalancerClass: myLoadBalancerClass
+        ## loadBalancerSourceRanges is an optional list with no default value.
         # loadBalancerSourceRanges:
         #   - 10.0.0.0/8
-        #  name is optional with a default value of "http"
+        ## name is optional and defaults to "http".
         # name:
-        #  port is optional with a default value of "80"
+        ## port is optional and defaults to 80.
         # port:
-        #  targetPort is optional with a default value of "http"
+        ## targetPort is optional and defaults to "http".
         # targetPort:
-        #  protocol is optional with a default value of "TCP"
+        ## protocol is optional and defaults to "TCP".
         # protocol:
-        #  clusterIP is optional with an empty default
+        ## clusterIP is optional and defaults to an empty string.
         # clusterIP: "None"
-        #  publishNotReadyAddresses is optional and unset by default. Useful for StatefulSet
-        #  governing/headless services so pods are addressable via DNS before they're ready.
+        ## publishNotReadyAddresses is optional and unset by default. Useful for StatefulSet
+        ## governing/headless services, allowing pods to be addressable via DNS before they are ready.
         # publishNotReadyAddresses: true
-        #  overrideSelectors is optional for overridding the default labels: 'app.kubernetes.io/name' & 'app.kubernetes.io/component'
+        ## overrideSelectors is optional and overrides the default labels ('app.kubernetes.io/name' & 'app.kubernetes.io/component').
         # overrideSelectors:
         #   label2.1: "label2"
         #   label2.2: "label2"
-        #  sessionAffinity supports "ClientIP" and "None". Used to maintain session affinity. Default value is "None".
+        ## sessionAffinity supports "ClientIP" and "None". Used to maintain session affinity. Defaults to "None".
         # sessionAffinity: "ClientIP"
-        #  ports is optional and allows defining multiple ports on a single Service (e.g. for a
-        #  StatefulSet's governing service). If set, it takes precedence over the singular
-        #  name/port/targetPort/protocol fields above. Each entry supports:
-        #    name        - required, port name
-        #    port        - required, service port
-        #    targetPort  - required, target port on the pod
-        #    protocol    - optional, default "TCP"
+        ## ports is optional and allows defining multiple ports on a single Service (e.g., for a
+        ## StatefulSet's governing service). If set, it takes precedence over the singular
+        ## name/port/targetPort/protocol fields above. Supported fields per entry:
+        ##   name        - required, port name
+        ##   port        - required, service port
+        ##   targetPort  - required, target port on the pod
+        ##   protocol    - optional, default "TCP"
         # ports:
         #   - name: data
         #     port: 9200
@@ -265,147 +265,147 @@ components:
         #     port: 9300
         #     targetPort: 9300
         #     protocol: TCP
-        #  annotations is optional and sets annotations on the Service's own metadata.annotations
+        ## annotations is optional and sets annotations on the Service's metadata.annotations.
         # annotations:
         #   foo: bar
-    # end common.service
-    # start common.networkpolicy
-    # networkpolicy allows access from outside of the namespace or from other pods
+    ## end common.service
+    ## start common.networkpolicy
+    ## networkpolicy allows access from outside the namespace or from other pods.
     networkpolicies: {}
-      # specify the name of the networkpolicy
+      ## Specify the name of the networkpolicy.
       # networkpolicy-1:
-        # List of policyTypes
+        ## List of policyTypes.
         # policyTypes:
         #   - Ingress
         #   - Egress
         #
-        # Ingress rules
+        ## Ingress rules.
         # ingress:
-        #    Optional IP CIDR source ranges to allow ingress traffic from
+        ## Optional IP CIDR source ranges from which to allow ingress traffic.
         #   ipBlock:
         #     cidr: "0.0.0.0/0"
-        #    namespaceSelector is a optional list of matchLabels maps. This selects particular namespaces from which all Pods should be allowed to access the pods of this component.
+        ## namespaceSelector is an optional list of matchLabels maps. This selects specific namespaces whose pods are allowed to access this component.
         #   namespaceSelector:
         #   - matchLabels:
         #       app.kubernetes.io/name: appname
         #       app.kubernetes.io/component: component-1
-        #    podSelector is a optional list of matchLabels maps. All pods (in the actual namespace) matching these labels are allowed to access the pods of this component.
+        ## podSelector is an optional list of matchLabels maps. All pods in this namespace matching these labels are allowed access.
         #   podSelector:
         #   - matchLabels:
         #       app.kubernetes.io/name: appname
         #       app.kubernetes.io/component: component-2
-        #    Ports is a list of ports on which connections are allowed.
+        ## ports is a list of ports on which connections are allowed.
         #   ports:
         #   - protocol: TCP
         #     port: 8080
         #   - protocol: TCP
         #     port: 8081
         #
-        # Egress rules
+        ## Egress rules.
         # egress:
-        #    Optional IP CIDR destination ranges to allow egress traffic to
+        ## Optional IP CIDR destination ranges to which egress traffic is allowed.
         #   ipBlock:
         #     cidr: "0.0.0.0/0"
-        #    namespaceSelector is a optional list of matchLabels maps. This selects particular namespaces to where the pods of this component are allowed to connect to.
+        ## namespaceSelector is an optional list of matchLabels maps. This selects target namespaces to which these pods can connect.
         #   namespaceSelector:
         #   - matchLabels:
         #       app.kubernetes.io/name: appname
         #       app.kubernetes.io/component: component-1
-        #    podSelector is a optional list of matchLabels maps. All pods that match these labels may be accessed by the pods of this component.
+        ## podSelector is an optional list of matchLabels maps. All pods matching these labels may be accessed by this component.
         #   podSelector:
         #   - matchLabels:
         #       app.kubernetes.io/name: appname
         #       app.kubernetes.io/component: component-2
-        #    Ports is a list of destination ports (in the previously defined namespaces/pods) to where connections are allowed.
+        ## ports is a list of destination ports to which connections are allowed.
         #   ports:
         #   - protocol: TCP
         #     port: 8080
         #   - protocol: TCP
         #     port: 8081
-    # end common.networkpolicy
+    ## end common.networkpolicy
 
-    # controller is used for deploying pods via Deployment, StatefulSet, Job or CronJob ressources
+    ## controller is used to deploy pods via Deployment, StatefulSet, Job, or CronJob resources.
     controller:
-      # deploy has to be set to true for rendering to be applied
+      ## deploy must be set to true for rendering to be applied.
       deploy: false
 
-      # type has to be "Deployment", "StatefulSet", "Job" or "CronJob"
+      ## type must be "Deployment", "StatefulSet", "Job", or "CronJob".
       type: "Deployment"
 
-      # serviceName is only used when type is "StatefulSet". It sets the governing Service
-      # (spec.serviceName) used for the StatefulSet's stable network identity. It has to be
-      # the key of a service defined under this component's "services" (see start common.service),
-      # so that the resulting Service name matches. Comment out to fall back to the component
-      # name, which only matches an actual Service if no "services" suffix is used.
+      ## serviceName is only used when type is set to "StatefulSet". It defines the governing Service
+      ## (spec.serviceName) for the stable network identity. This must match
+      ## the key of a service defined under this component's "services" (see common.service),
+      ## to ensure the resulting Service name matches. Comment out to fall back to the component
+      ## name (which only matches an actual Service if no suffix is used).
       # serviceName: service-1
 
-      # Extra annotations on all Pods
-      # We use this for example to set the prometheus annotations.
-      # Note: this sets annotations on the Pod template (spec.template.metadata.annotations),
-      # NOT on this resource itself. See "annotations" below for resource-level annotations.
+      ## Extra annotations to apply to all Pods.
+      ## This is commonly used to set Prometheus scraping annotations.
+      ## Note: This sets annotations on the Pod template (spec.template.metadata.annotations),
+      ## NOT on the controller resource itself. See "annotations" below for resource-level metadata.
       extraAnnotations: {}
       # foo: bar
       # prometheus.io/path: /metrics
       # prometheus.io/port: "8080"
       # prometheus.io/scrape: "true"
 
-      # annotations sets annotations on the generated resource itself
-      # (Job/CronJob/Deployment/StatefulSet metadata.annotations), as opposed to
-      # extraAnnotations above which sets annotations on the Pod template. This is
-      # used e.g. to control Helm's execution order/hooks for a Job:
+      ## annotations sets annotations on the controller resource itself
+      ## (Job/CronJob/Deployment/StatefulSet metadata.annotations), as opposed to
+      ## extraAnnotations above, which targets the Pod template. This is
+      ## typically used to manage Helm hooks or execution orders (e.g. for Jobs):
       annotations: {}
       # helm.sh/hook: test
       # helm.sh/hook-weight: "-5"
       # helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded,hook-failed
 
-      # Extra labels on all Pods
+      ## Extra labels to apply to all Pods.
       extraLabels: {}
       # foo: bar
 
-      # envSecret is a dictionary of environment variables set for every container in a pod, key: value
+      ## envSecret defines environment variables sourced from secrets, mapped as key-value pairs.
       # envSecret: {}
 
-      # envConfigMap is a dictionary of environment variables set for every container in a pod, key: value
+      ## envConfigMap defines environment variables sourced from ConfigMaps, mapped as key-value pairs.
       # envConfigMap: {}
 
-      # envFrom is a list of environment references
+      ## envFrom specifies a list of environment source references.
       # envFrom: []
       # - secretRef:
       #     name: my-secret
       # - configMapRef:
       #     name: my-configmap
 
-      # gatherMetrics is true: service get a label which triggers serviceMonitor to gather metrics
+      ## When gatherMetrics is true, services receive a label that triggers the ServiceMonitor to scrape metrics.
       gatherMetrics: false
 
-      # START ONLY FOR STATEFULSETS OR DEPLOYMENTS
-      # replicas is number of replicas to deploy via statefulset or deployment. Comment out for using default (1)
+      ## START: ONLY FOR STATEFULSETS OR DEPLOYMENTS
+      ## replicas defines the number of Pod instances to deploy. Comment out to use the default (1).
       # replicas: 2
 
-      # revisionHistoryLimit is the number of helm release revisions to retain. Comment out for using default (3)
+      ## revisionHistoryLimit defines the number of historical replicasets to retain. Comment out to use the default (3).
       # revisionHistoryLimit: 3
 
-      # forceRedeploy forces a new pull of the image and therefore always triggers a complete deployment (pullPolicy has to be set to 'Always')
-      # How it works:
-      # 1. In the annotations of the pods a timestamp is set; When there is a new deployment the Kubernetes resource (e.g. Statefulset) will redeploy its pods because the timestamp has changed.
-      # 2. If the pullPolicy is set to 'Always' the image is always downloaded again and no cache ist used to get old image (useful when developing with imagetag latest).
+      ## forceRedeploy triggers a new rolling update on every Helm upgrade (note: imagePullPolicy must be set to 'Always').
+      ## How it works:
+      ## 1. A timestamp is injected into the Pod template annotations. During a Helm upgrade, this triggers a rolling update because the spec has changed.
+      ## 2. If imagePullPolicy is 'Always', Kubelet will pull the image from the registry instead of using the local cache (useful for development with 'latest' tags).
       forceRedeploy: false
 
-      # By default a component will be restarted during a deployment if the content of envSecret or envConfigMap changes.
-      # Normally we want that but there may be edge cases where we need the ability to disable this behavior (disableChecksumAnnotations: true).
+      ## By default, a component is automatically restarted when its referenced envSecret or envConfigMap contents change.
+      ## This is generally desired, but can be disabled via 'disableChecksumAnnotations: true' if necessary.
       disableChecksumAnnotations: false
 
-      # extraChecksumAnnotations let us define additional checksum annotations for custom content (eg. a ConfigMap) outside the common chart.
-      # key:          The key of the podAnnotation to store the checksum on.
-      # checksumFrom: The sha256 checksum is calculated from the file specified here. The directory "templates" in your custom helm chart is the ROOT dir.
-      #               So when you place your file in myChart/templates/app-a/config.yaml, use the example below:
+      ## extraChecksumAnnotations allows defining additional checksum annotations for custom templates external to this common library chart.
+      ## key:          The annotation key under which the checksum is stored.
+      ## checksumFrom: Path to the file from which to calculate the SHA256 checksum. The 'templates/' folder is the root directory.
+      ##               For example, if the file is at myChart/templates/app-a/config.yaml, reference it as shown below:
       extraChecksumAnnotations: []
       # - key: checksum/myconfig
       #   checksumFrom: /app-a/config.yaml
-      ## END ONLY FOR STATEFULSETS OR DEPLOYMENTS
+      ## END: ONLY FOR STATEFULSETS OR DEPLOYMENTS
 
-      # START ONLY FOR STATEFULSETS
-      # updateStrategy of statefulset. Can be "RollingUpdate" or "OnDelete". Comment out for using default ("RollingUpdate")
+      ## START: ONLY FOR STATEFULSETS
+      ## updateStrategy for the StatefulSet. Can be "RollingUpdate" or "OnDelete". Comment out to use the default ("RollingUpdate").
       # updateStrategy: "OnDelete"
 
       extraVolumeClaimTemplates: []
@@ -417,83 +417,82 @@ components:
       #     resources:
       #       requests:
       #         storage: 2Gi
-      # END ONLY FOR STATEFULSETS
+      ## END: ONLY FOR STATEFULSETS
 
-      # START ONLY FOR DEPLOYMENTS
-      # strategy is a dictionary for specifying properties about the strategy on deployment updates
+      ## START: ONLY FOR DEPLOYMENTS
+      ## strategy defines the deployment update strategy settings.
       strategy: {}
-        # type of deployment. Can be "Recreate" or "RollingUpdate". Comment out for using default ("Recreate")
+        ## type determines the strategy type ("Recreate" or "RollingUpdate"). Comment out to use the default ("Recreate").
         # type: "RollingUpdate"
-        # maxSurge is only needed when type is "RollingUpdate". The maximum number of pods that can be scheduled above the desired number of pods. Value can be an absolute number (ex: 5) or a percentage of desired pods (ex: 10%). Comment out for using default (1)
+        ## maxSurge (RollingUpdate only) defines the maximum number of extra Pods that can be scheduled. Can be an integer or percentage. Comment out to use the default (1).
         # maxSurge: 2
-        # maxUnavailable is only needed when type is "RollingUpdate". The maximum number of pods that can be unavailable during the update. Value can be an absolute number (ex: 5) or a percentage of desired pods (ex:10%). Comment out for using default (1)
+        ## maxUnavailable (RollingUpdate only) defines the maximum number of Pods that can be offline during an upgrade. Can be an integer or percentage. Comment out to use the default (1).
         # maxUnavailable: 50%
-      # END ONLY FOR DEPLOYMENTS
+      ## END: ONLY FOR DEPLOYMENTS
 
-      # START ONLY FOR JOBS OR CRONJOBS
-      # see https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/job-v1/ for more details
+      ## START: ONLY FOR JOBS OR CRONJOBS
+      ## see https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/job-v1/ for more details
 
-      # completions specifies the desired number of successfully finished pods the job should be run with. Comment out for using default (nil)
+      ## completions defines the number of successful Pod completions required to complete the Job. Comment out to use default.
       # completions: 5
 
-      # CompletionMode specifies how Pod completions are tracked. Comment out for using default ("NonIndexed")
+      ## completionMode defines how Pod completions are tracked. Comment out to use the default ("NonIndexed").
       # completionMode: "Indexed"
 
-      # backoffLimit specifies the number of retries before marking this job failed. Comment out for using default (6)
+      ## backoffLimit specifies the retry threshold before marking a Job failed. Comment out to use the default (6).
       # backoffLimit: 4
 
-      # activeDeadlineSeconds specifies the duration in seconds relative to the startTime that the job may be continuously active before the system tries to terminate it; value must be positive integer. If a Job is suspended (at creation or through an update), this timer will effectively be stopped and reset when the Job is resumed again. Comment out for using default (nil)
+      ## activeDeadlineSeconds defines the maximum execution duration (in seconds) for a Job. Comment out to use default.
       # activeDeadlineSeconds: 120
 
-      # ttlSecondsAfterFinished limits the lifetime of a Job that has finished execution (either Complete or Failed). If this field is set, ttlSecondsAfterFinished after the Job finishes, it is eligible to be automatically deleted. When the Job is being deleted, its lifecycle guarantees (e.g. finalizers) will be honored. If this field is unset, the Job won't be automatically deleted. If this field is set to zero, the Job becomes eligible to be deleted immediately after it finishes. Comment out for using default (nil)
+      ## ttlSecondsAfterFinished defines the lifespan (in seconds) of a finished Job (complete or failed) before automatic garbage collection. Comment out to use default.
       # ttlSecondsAfterFinished: 0
 
-      # Suspend specifies whether the Job controller should create Pods or not. If a Job is created with suspend set to true, no Pods are created by the Job controller. If a Job is suspended after creation (i.e. the flag goes from false to true), the Job controller will delete all active Pods associated with this Job. Users must design their workload to gracefully handle this. Suspending a Job will reset the StartTime field of the Job, effectively resetting the ActiveDeadlineSeconds timer too. Comment out for using default (false).
+      ## suspend specifies whether Pod creation should be paused. Pausing an active Job will delete active Pods and reset its timers. Comment out to use the default (false).
       # suspend: true
 
-      # parallelism specifies the maximum desired number of pods the job should run at any given time. Comment out for using default (1)
+      ## parallelism defines the maximum number of concurrent Pods the Job should execute. Comment out to use the default (1).
       # parallelism: 2
-      # END ONLY FOR JOBS
+      ## END: ONLY FOR JOBS
 
-      # START ONLY FOR CRONJOB
-      # The schedule in Cron format, see https://en.wikipedia.org/wiki/Cron, Comment out for using default ("* * * * *")
+      ## START: ONLY FOR CRONJOB
+      ## schedule defines the cron expression (refer to: https://en.wikipedia.org/wiki/Cron). Comment out to use default ("* * * * *").
       # schedule: "* * * * *"
 
-      # concurrencyPolicy specifies how to treat concurrent executions of a Job. Comment out for using default (Allow)
+      ## concurrencyPolicy determines how concurrent executions are handled ("Allow", "Forbid", or "Replace"). Comment out to use default.
       # concurrencyPolicy: "Forbid"
 
-      # failedJobsHistoryLimit: The number of failed finished jobs to retain. Value must be non-negative integer. Defaults to 1.
+      ## failedJobsHistoryLimit specifies how many failed Job history entries to retain. Defaults to 1.
       # failedJobsHistoryLimit: 2
 
-      # startingDeadlineSeconds: Optional deadline in seconds for starting the job if it misses scheduled time for any reason. Missed jobs executions will be counted as failed ones.
+      ## startingDeadlineSeconds is the deadline (in seconds) to start a Job if it misses its schedule. Missed executions count as failures.
       # startingDeadlineSeconds: 60
 
-      # successfulJobsHistoryLimit: The number of successful finished jobs to retain. Value must be non-negative integer. Defaults to 3.
+      ## successfulJobsHistoryLimit specifies how many successful Job history entries to retain. Defaults to 3.
       # successfulJobsHistoryLimit: 4
-      # END ONLY FOR CRONJOB
+      ## END: ONLY FOR CRONJOB
 
-      # start pod
-      # if a pod needs a different ServiceAccount than "default" then you can specify it here
+      ## start pod
+      ## serviceAccountName defines an alternative ServiceAccount to use other than "default".
       # serviceAccountName: myserviceaccount
 
-      # automountServiceAccountToken indicates whether a service account token should be automatically mounted.
-      # By default, kubernetes mounts service account token at "/run/secrets/kubernetes.io/serviceaccount/".
-      # We turn this off by default as 99% of all applications simply do not communicate with the kubernetes API.
+      ## automountServiceAccountToken mounts the ServiceAccount token under '/run/secrets/kubernetes.io/serviceaccount/'.
+      ## This is disabled by default (false) to minimize attack surface, as most applications do not query the Kubernetes API.
       automountServiceAccountToken: false
 
-      # Priority indicates the importance of a Pod relative to other Pods. If a Pod cannot be scheduled,
-      # the scheduler tries to preempt (evict) lower priority Pods to make scheduling of the pending Pod possible.
+      ## priorityClassName sets the scheduling priority for this Pod relative to other workloads.
+      ## Lower priority Pods may be preempted to schedule this Pod.
       # priorityClassName: bronze-tier-priority
 
-      # Restart policy for all containers within the pod. One of Always, OnFailure, Never. Default to Always.
+      ## restartPolicy defines the container restart behavior ("Always", "OnFailure", or "Never"). Defaults to "Always".
       # restartPolicy: "Never"
 
-      # Optional duration in seconds the pod needs to terminate gracefully. May be decreased in delete request. Value must be non-negative integer. The value zero indicates stop immediately via the kill signal (no opportunity to shut down). If this value is nil, the default grace period will be used instead. The grace period is the duration in seconds after the processes running in the pod are sent a termination signal and the time when the processes are forcibly halted with a kill signal. Set this value longer than the expected cleanup time for your process. Defaults to 30 seconds.
+      ## terminationGracePeriodSeconds is the duration (in seconds) allowed for graceful shutdown before being forcibly terminated via SIGKILL. Defaults to 30 seconds.
       # terminationGracePeriodSeconds: 30
 
-      # podSecurityContext holds pod-level security attributes and common container settings.
-      # Some fields are also present in container.securityContext. Field values of containerSecurityContext take precedence over field values of podSecurityContext.
-      # ref: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/
+      ## podSecurityContext holds Pod-level security attributes and access controls.
+      ## Note: Field values defined in containerSecurityContext override matching fields in podSecurityContext.
+      ## Refer to: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/
       podSecurityContext:
         enabled: false
         # fsGroup: 2001
@@ -507,56 +506,56 @@ components:
       topologySpreadConstraints: {}
       affinity: {}
 
-      # volumes is a list of volumes to be created as secret or configMap
+      ## volumes specifies a list of volumes to configure (sourced from secrets, ConfigMaps, PVCs, emptyDirs, CSIs, or external sources).
       volumes: []
-      #   -- name of the volume
+      ##   -- name of the volume.
       # - name: generic-name, existing-cm-name or existing-secret-name
-      #   -- type can either be "secret", "configMap", "persistentVolumeClaim", "emptyDir", "external" or "csi"
+      ##   -- type specifies the volume source type ("secret", "configMap", "persistentVolumeClaim", "emptyDir", "external", or "csi").
       #    type: "secret"
-      #   START ONLY FOR EXISTING CONFIGMAP AND EXISTING SECRET
+      ##   START: ONLY FOR EXISTING CONFIGMAP AND EXISTING SECRET
       #    existing: true # when mounting an existing ressource this has to be true
       #    optional: true # false - prevents pod startup if the resource doesn't exist. See: https://kubernetes.io/docs/concepts/configuration/secret/#restriction-secret-must-exist
       #    items:
       #      - key: foo.txt
       #        path: opt/foo.txt
-      #   END ONLY FOR EXISTING CONFIGMAP AND EXISTING SECRET
-      #   START ONLY FOR SECRET or CONFIGMAP
-      #   filePath is optional for specifying a filePath in the helm chart where the file is located.
+      ##   END: ONLY FOR EXISTING CONFIGMAP AND EXISTING SECRET
+      ##   START: ONLY FOR SECRET or CONFIGMAP
+      ##   filePath is an optional parameter defining the relative path in your Helm chart where the file contents are stored.
       #    filePath: "files/xy.yml"
-      #   defaultMode mode bits to use on created files by default. Must be a value between 0 and 0777. Comment out for not setting any and using default (0644)
+      ##   defaultMode defines the permissions applied to the files (octal value between 0000 and 0777). Comment out to use the default (0644).
       #    defaultMode: 0644
-      #   END ONLY FOR SECRET or CONFIGMAP
-      #   START ONLY FOR PERSISTENTVOLUMECLAIM
-      #   claimNameSuffix has to be the same as .pvcs.[].name
+      ##   END: ONLY FOR SECRET or CONFIGMAP
+      ##   START: ONLY FOR PERSISTENTVOLUMECLAIM
+      ##   claimNameSuffix must match an entry defined in .pvcs.[].name.
       #    claimNameSuffix: "name-of-pvc"
-      #   readOnly will force the ReadOnly setting in VolumeMounts. Comment out for using default (false)
+      ##   readOnly forces read-only mounts in the container volume spec. Comment out to use the default (false).
       #    readOnly: true
-      #   END ONLY FOR PERSISTENTVOLUMECLAIM
-      #   START ONLY FOR EMPTYDIR
-      #   medium represents what type of storage medium should be used. Must be an empty string (default) or Memory.
+      ##   END: ONLY FOR PERSISTENTVOLUMECLAIM
+      ##   START: ONLY FOR EMPTYDIR
+      ##   medium defines the backing storage medium (use "Memory" for ramdisk, or empty string for disk).
       #    medium: "Memory"
-      #   sizeLimit is the total amount of local storage required for this EmptyDir volume. Default is nil which means that the limit is undefined.
+      ##   sizeLimit specifies the maximum size allocation for the emptyDir volume. Defaults to nil (unlimited).
       #    sizeLimit: 100Mi
-      #   END ONLY FOR EMPTYDIR
-      #   START ONLY FOR EXTERNAL
-      #   pvcName represents what name the external existing PVC has.
+      ##   END: ONLY FOR EMPTYDIR
+      ##   START: ONLY FOR EXTERNAL
+      ##   pvcName specifies the name of an existing, pre-provisioned PersistentVolumeClaim.
       #    pvcName: "foo"
-      #   readOnly will force the ReadOnly setting in VolumeMounts. Comment out for using default (false)
+      ##   readOnly forces a read-only volume mount. Comment out to use the default (false).
       #    readOnly: true
-      #   END ONLY FOR EXTERNAL
-      #   START ONLY FOR CSI
-      #   driver is the name of the CSI driver that handles this volume. Consult with your admin for the correct name as registered in the cluster.
+      ##   END: ONLY FOR EXTERNAL
+      ##   START: ONLY FOR CSI
+      ##   driver specifies the CSI driver name. Consult cluster administrators for the registered name.
       #    driver: "foo"
-      #   readOnly will force the ReadOnly setting in VolumeMounts. Comment out for using default (false)
+      ##   readOnly forces a read-only volume mount. Comment out to use the default (false).
       #    readOnly: true
-      #   volumeAttributes represents the arbitrary volume driver attributes.
+      ##   volumeAttributes specifies custom driver attributes mapping key-value pairs.
       #    volumeAttributes:
       #      foo: "bar"
-      #   END ONLY FOR CSI
-      # end pod
+      ##   END: ONLY FOR CSI
+      ## end pod
 
-      # hostAliases defines host names for IP addresses
-      # see also https://kubernetes.io/docs/tasks/network/customize-hosts-file-for-pods/#adding-additional-entries-with-hostaliases
+      ## hostAliases defines local /etc/hosts resolution entries within the Pods.
+      ## Refer to: https://kubernetes.io/docs/tasks/network/customize-hosts-file-for-pods/#adding-additional-entries-with-hostaliases
       # hostAliases: {}
       # - ip: "127.0.0.1"
       #   hostnames:
@@ -567,31 +566,31 @@ components:
       #   - "foo.remote"
       #   - "bar.remote"
 
-      # start containers
-      # dictionary of containers in a pod
+      ## start containers
+      ## containers is a dictionary configuring individual containers within the Pod.
       containers: {}
         # container-1:
-          # image is a dictionary for specifying properties about the container image
+          ## image specifies settings for the container's image registry, name, and tag.
           # image:
-            #  repository is the path to the image repository including container image name
+            ## repository is the image registry path and name.
             # repository: nginx
-            #  tag specifies the imagetag of the container to use. Set to "" for using .Values.defaultTag
+            ## tag specifies the image version. Leave empty ("") to fall back to .Values.defaultTag.
             # tag: "1.16"
-            #  pullPolicy can be set to "Always". Comment out for using default ("IfNotPresent")
+            ## pullPolicy defines when to pull the image ("Always", "Never", or "IfNotPresent"). Comment out to use the default ("IfNotPresent").
             # pullPolicy: Always
-            #  digest pins the image to a specific digest (e.g. sha256:...). When set, tag is ignored.
+            ## digest pins the image to a specific SHA digest (e.g., sha256:...). If defined, tag is ignored.
             # digest: ""
 
-          # command Entrypoint array. Not executed within a shell. The docker image's ENTRYPOINT is used if this is not provided.
+          ## command specifies the Entrypoint array. This is not executed inside a shell. If omitted, the container's default ENTRYPOINT is used.
           # command: []
 
-          # args Arguments to the entrypoint. The docker image's CMD is used if this is not provided.
+          ## args defines execution arguments. If omitted, the container's default CMD is used.
           # args: []
 
-          # containerSecurityContext holds security configuration that will be applied to a container.
-          # Some fields are present in both containerSecurityContext and podSecurityContext. When both are set, the values in containerSecurityContext take precedence.
-          # ref: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/
-          # Values that are not commented out should be implemented in every setup to increase security.
+          ## containerSecurityContext holds container-specific security attributes and execution constraints.
+          ## Note: Field values defined here override any matching properties defined at the podSecurityContext level.
+          ## Refer to: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/
+          ## Uncomment and configure these variables to enforce strict container isolation.
           # containerSecurityContext:
           #   enabled: false
           #   capabilities:
@@ -605,39 +604,39 @@ components:
           #   runAsNonRoot: true
           #   runAsUser: 1001
 
-          # env is an array of environment variables
+          ## env specifies an array or map of custom environment variables.
           # env: {}
           #
-          # You can define environment variables as slice
+          ## You can define environment variables as an array slice:
           #  - name: foo
           #    value: bar
           #
-          # You can define environment variables as map
+          ## Alternatively, define them as a key-value map:
           #  foo: bar
 
-          # envSecret is a dictionary of environment variables set for the current container, key: value
+          ## envSecret defines container-specific environment variables sourced from secrets.
           # envSecret: {}
 
-          # envConfigMap is a dictionary of environment variables set for the current container, key: value
+          ## envConfigMap defines container-specific environment variables sourced from ConfigMaps.
           # envConfigMap: {}
 
-          # envFrom is a list of environment references
+          ## envFrom is a list of container-specific environment references.
           # envFrom: []
           # - secretRef:
           #     name: my-secret
           # - configMapRef:
           #     name: my-configmap
 
-          # configFilesDefaultMode sets permissions for all configFiles mounted.
-          # See  'pod.spec.volumes.configMap.defaultMode' or 'pod.spec.volumes.secret.defaultMode' for more information
-          # Comment out for using default (0644)
+          ## configFilesDefaultMode sets default file permissions on all configFiles mounts.
+          ## Refer to defaultMode configuration in pod volumes section.
+          ## Comment out to use the default permissions (0644).
           # configFilesDefaultMode: 0644
 
-          # configFiles is a dictionary of arbitrary config files in the structure below
-          # format has to be "key=value", "yaml" or "simple". Default: "key=value"
-          # secret is optional for specifying if file should be created as a Secret (= true) or ConfigMap (= false or not specified)
-          # mountPath the path where you want to mount the file
-          # content is where you define the file content based on the used format
+          ## configFiles defines a dictionary of custom configuration files to create and mount.
+          ## format supports "key=value", "yaml", "json", or "simple". Defaults to "key=value".
+          ## secret (optional) specifies whether the file is written to a Secret (true) or a ConfigMap (false/omitted).
+          ## mountPath is the file system path where the config file is mounted.
+          ## content houses the raw data formatted matching the chosen format parameter.
           # configFiles: {}
             # application.properties:
             #   format: "key=value"
@@ -682,19 +681,19 @@ components:
             #     [custom]
             #     mitz = mau
 
-          # binaryFiles contains a list of binary files, each defining mountPath and content (whereas content must be base64 encoded). Usefull for licenses, keystores, etc.
+          ## binaryFiles mounts binary assets (e.g., licenses, keystores). Content must be base64-encoded. Useful for licenses, keystores, etc.
           # binaryFiles: {}
           #   binaryFilename:
           #     mountPath: /opt/my-binary-license
           #     content: 'base64 encoded data'
 
-          # specify the port(s) of the container.
+          ## containerPorts configures the network ports exposed by this container.
           # containerPorts:
           #   - name: "http"
           #     containerPort: 80
 
-          ## Configure extra options for liveness, readiness and startup probes
-          ## ref: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-probes/#configure-probes)
+          ## Configure settings for liveness, readiness, and startup probes.
+          ## Refer to: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-probes/
           # livenessProbe:
             # enabled: true
             # initialDelaySeconds: 5
@@ -702,18 +701,34 @@ components:
             # timeoutSeconds: 1
             # failureThreshold: 3
             # successThreshold: 1
-            #  START ONLY HTTPGET
+
+            ## Use only one. If more than one is set, the following precedence is applied:
+            ## 1. exec
+            ## 2. tcpSocket
+            ## 3. httpGet
+            ##
+            ## START: HTTPGET PROBES
+            ## Supported fields:
+            ##   path        - required, default "/index.html".
+            ##   port        - required, number or name of the port to access on the container, default 80.
+            ##   host        - optional, hostname to connect to, defaults to the pod IP. Normally do not set.
+            ##   httpHeaders - optional, custom headers to set in the request.
+            ##   scheme      - optional, scheme to use for connecting to the host (HTTP or HTTPS), default "HTTP".
             # path: "/index.html"
             # port: 80
-            #  END ONLY HTTPGET
-            #  START ONLY EXECCOMMAND
+            ## END: HTTPGET PROBES
+
+            ## START: EXEC COMMAND PROBES
             # execCommand: [ "/bin/true" ]
-            #  END ONLY EXECCOMMAND
-            #  START ONLY TCPSOCKET
+            ## END: EXEC COMMAND PROBES
+
+            ## START: TCPSOCKET PROBES
+            ## Supported fields:
+            ##   port        - required, number or name of the port to access on the container, default <none>.
+            ##   host        - optional, hostname to connect to, defaults to the pod IP. Normally do not set.
             # tcpSocket:
-            #  port is either a name or a number
             #   port: 80
-            #  END ONLY TCPSOCKET
+            ## END: TCPSOCKET PROBES
 
           # readinessProbe:
             # enabled: true
@@ -722,18 +737,34 @@ components:
             # timeoutSeconds: 1
             # failureThreshold: 3
             # successThreshold: 1
-            #  START ONLY HTTPGET
+
+            ## Use only one. If more than one is set, the following precedence is applied:
+            ## 1. exec
+            ## 2. tcpSocket
+            ## 3. httpGet
+            ##
+            ## START: HTTPGET PROBES
+            ## Supported fields:
+            ##   path        - required, default "/index.html".
+            ##   port        - required, number or name of the port to access on the container, default 80.
+            ##   host        - optional, hostname to connect to, defaults to the pod IP. Normally do not set.
+            ##   httpHeaders - optional, custom headers to set in the request.
+            ##   scheme      - optional, scheme to use for connecting to the host (HTTP or HTTPS), default "HTTP".
             # path: "/index.html"
             # port: 80
-            #  END ONLY HTTPGET
-            #  START ONLY EXECCOMMAND
+            ## END: HTTPGET PROBES
+
+            ## START: EXEC COMMAND PROBES
             # execCommand: [ "/bin/true" ]
-            #  END ONLY EXECCOMMAND
-            #  START ONLY TCPSOCKET
+            ## END: EXEC COMMAND PROBES
+
+            ## START: TCPSOCKET PROBES
+            ## Supported fields:
+            ##   port        - required, number or name of the port to access on the container, default <none>.
+            ##   host        - optional, hostname to connect to, defaults to the pod IP. Normally do not set.
             # tcpSocket:
-            #  port is either a name or a number
             #   port: 80
-            #  END ONLY TCPSOCKET
+            ## END: TCPSOCKET PROBES
 
           # startupProbe:
             # enabled: true
@@ -742,24 +773,39 @@ components:
             # timeoutSeconds: 1
             # failureThreshold: 3
             # successThreshold: 1
-            #  START ONLY HTTPGET
+
+            ## Use only one. If more than one is set, the following precedence is applied:
+            ## 1. exec
+            ## 2. tcpSocket
+            ## 3. httpGet
+            ##
+            ## START: HTTPGET PROBES
+            ## Supported fields:
+            ##   path        - required, default "/index.html".
+            ##   port        - required, number or name of the port to access on the container, default 80.
+            ##   host        - optional, hostname to connect to, defaults to the pod IP. Normally do not set.
+            ##   httpHeaders - optional, custom headers to set in the request.
+            ##   scheme      - optional, scheme to use for connecting to the host (HTTP or HTTPS), default "HTTP".
             # path: "/index.html"
             # port: 80
-            #  END ONLY HTTPGET
-            #  START ONLY EXECCOMMAND
+            ## END: HTTPGET PROBES
+
+            ## START: EXEC COMMAND PROBES
             # execCommand: [ "/bin/true" ]
-            #  END ONLY EXECCOMMAND
-            #  START ONLY TCPSOCKET
+            ## END: EXEC COMMAND PROBES
+
+            ## START: TCPSOCKET PROBES
+            ## Supported fields:
+            ##   port        - required, number or name of the port to access on the container, default <none>.
+            ##   host        - optional, hostname to connect to, defaults to the pod IP. Normally do not set.
             # tcpSocket:
-            #  port is either a name or a number
             #   port: 80
-            #  END ONLY TCPSOCKET
+            ## END: TCPSOCKET PROBES
 
           # resources: {}
-            # We usually recommend not to specify default resources and to leave this as a conscious
-            # choice for the user. This also increases chances charts run on environments with little
-            # resources, such as Minikube. If you do want to specify resources, uncomment the following
-            # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
+            ## We recommend not defining default resource quotas to allow lightweight testing
+            ## in resource-constrained environments like local Minikube clusters.
+            ## To set limits, uncomment and adjust the configuration below.
             # limits:
             #  cpu: 100m
             #  memory: 128Mi
@@ -767,21 +813,21 @@ components:
             #  cpu: 100m
             #  memory: 128Mi
 
-          # volumeMounts is a list of volumes to be mounted in the container of the pod
+          ## volumeMounts specifies where Pod-level volumes are attached inside the container filesystem.
           # volumeMounts: []
-            # name of the volume, same as in components.controller.volumes.name
-            # path where the volume should be mounted
-            # subPath is an optional path within the volume from which the container's volume should be mounted. Useful for single files instead of directories
-            # readOnly mounted read-only if true, read-write otherwise (false or unspecified). Comment out for using default (false)
-            # clearNamePrefix when true, only value of "name" is used, otherwise (and by default) the templated manifest is prefixed with "library.name".
+            # name must match an entry defined in components.controller.volumes.[].name.
+            # mountPath specifies the internal path where the volume is mounted.
+            # subPath optionally mounts a nested file or folder instead of the entire root volume.
+            # readOnly restricts write permissions on this mount if set to true. Comment out to use default (false).
+            # clearNamePrefix (optional) isolates the volume name from default 'library.name' prefix mappings if set to true.
             # - name: test1
             #   path: /tmp/test1
             #   subPath: test1.yml
             #   readOnly: true
             #   clearNamePrefix: false
-      # end containers
+      ## end containers
 
-      # start initContainers
-      # dictionary of initContainers in a pod
+      ## start initContainers
+      ## initContainers configures specialized initialization containers that execute sequentially before application container startup.
       initContainers: {}
-      # end initContainers
+      ## end initContainers
